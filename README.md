@@ -230,7 +230,7 @@ itself (run `git-story bus-factor` in a fresh clone to reproduce):
 ```
 $ git-story bus-factor
 git-story  engineering history
-22 commits | 1 authors | 1 tags | 2026-10-16 to 2026-12-23
+23 commits | 1 authors | 1 tags | 2026-10-16 to 2026-12-23
 
 Bus factor by directory  (fewest people owning 50% of the commits)
 
@@ -238,10 +238,10 @@ Bus factor by directory  (fewest people owning 50% of the commits)
 | directory  | commits | authors | bus | top author | share | risk     |
 +------------+---------+---------+-----+------------+-------+----------+
 | src        |      11 |       1 |   1 | kele       |  100% | critical |
-| .          |       8 |       1 |   1 | kele       |  100% | critical |
+| .          |       9 |       1 |   1 | kele       |  100% | critical |
 | benchmarks |       4 |       1 |   1 | kele       |  100% | low      |
 | docs       |       4 |       1 |   1 | kele       |  100% | low      |
-| examples   |       3 |       1 |   1 | kele       |  100% | low      |
+| examples   |       4 |       1 |   1 | kele       |  100% | low      |
 | tests      |       2 |       1 |   1 | kele       |  100% | low      |
 | .github    |       1 |       1 |   1 | kele       |  100% | low      |
 +------------+---------+---------+-----+------------+-------+----------+
