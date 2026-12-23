@@ -25,6 +25,7 @@ from .render import THEME_COLORS, bar, colorize, sparkline, table
 
 SEVERITY_COLOR = {"critical": "red", "high": "yellow", "medium": "cyan", "info": "grey"}
 QUADRANT_COLOR = {"danger": "red", "churny": "yellow", "fragile": "blue", "stable": "grey"}
+RISK_COLOR = {"critical": "red", "high": "yellow", "ok": "green", "low": "grey"}
 
 
 def _c(text: str, *styles: str, color: bool) -> str:
@@ -117,7 +118,7 @@ def summary(history: History, color: bool = True) -> str:
     out.append(_c("Findings", "bold", color=color))
     for finding in findings(history):
         marker = _c("!", SEVERITY_COLOR.get(finding.severity, "grey"), color=color)
-        out.append(f"  {marker} {finding.headline}")
+        out.append(f"  {marker} " + _c(finding.headline, "bold", color=color))
         out.append(_c(f"    {finding.detail}", "grey", color=color))
     out.append("")
 
@@ -128,7 +129,12 @@ def summary(history: History, color: bool = True) -> str:
     total = sum(counts.values()) or 1
     out.append(_c("Theme mix", "bold", color=color))
     rows = [
-        [theme, str(count), f"{count / total:.0%}", bar(count, max(counts.values()), 24)]
+        [
+            theme,
+            str(count),
+            f"{count / total:.0%}",
+            _c(bar(count, max(counts.values()), 24), THEME_COLORS.get(theme, "grey"), color=color),
+        ]
         for theme, count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
     ]
     out.append(table(["theme", "commits", "share", ""], rows, ["left", "right", "right", "left"]))
@@ -172,7 +178,7 @@ def bus_factor_report(history: History, color: bool = True, top: int = 15,
              else _c("1", "red", "bold", color=color)),
             row.top_author,
             f"{row.top_share:.0%}",
-            row.risk,
+            _c(row.risk, RISK_COLOR.get(row.risk, "grey"), color=color),
         ]
         for row in rows
     ]

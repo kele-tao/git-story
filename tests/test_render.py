@@ -100,3 +100,35 @@ def test_severity_markers():
     assert severity_marker("critical") == "!!"
     assert severity_marker("high") == "!"
     assert severity_marker("unknown") == "-"
+
+
+def test_width_ignores_ansi_sequences():
+    assert width(colorize("abc", "red", enabled=True)) == 3
+
+
+def test_table_aligns_coloured_cells_with_plain_ones():
+    plain = table(["k", "v"], [["a", "1"], ["bb", "22"]])
+    coloured = table(
+        ["k", "v"],
+        [["a", colorize("1", "green")], ["bb", colorize("22", "green")]],
+    )
+    assert [width(line) for line in coloured.splitlines()] == [
+        width(line) for line in plain.splitlines()
+    ]
+
+
+def test_truncate_handles_coloured_text():
+    cut = truncate(colorize("abcdefghij", "cyan"), 6)
+    assert "\x1b[" not in cut
+    assert width(cut) <= 6
+
+
+def test_no_color_environment_variable_disables_colour(monkeypatch):
+    class Tty:
+        def isatty(self):
+            return True
+
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    assert supports_color(Tty())
+    monkeypatch.setenv("NO_COLOR", "1")
+    assert not supports_color(Tty())

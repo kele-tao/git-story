@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "git-story"
-version = "1.0.0"
+version = "1.1.0"
 description = "Read any git history as an engineering narrative: hotspots, bus factor, co-change coupling, onboarding guide and a generated HTML timeline."
 readme = "README.md"
 requires-python = ">=3.10"

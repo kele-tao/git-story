@@ -6,7 +6,7 @@
 
 ![python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![license MIT](https://img.shields.io/badge/license-MIT-green)
-![tests 138 passing](https://img.shields.io/badge/tests-138%20passing-brightgreen)
+![tests 165 passing](https://img.shields.io/badge/tests-165%20passing-brightgreen)
 ![coverage 93%](https://img.shields.io/badge/coverage-93%25-brightgreen)
 ![dependencies none](https://img.shields.io/badge/dependencies-none-blueviolet)
 
@@ -49,7 +49,12 @@ instrumentation: point it at a clone.
   (real `ast` parse), churn and co-change centrality -- with the evidence shown
   next to every row.
 * **A self-contained HTML story page** with inline SVG charts, findings, bus
-  factor, hotspots, coupling and a full timeline. One file, no CDN, no scripts.
+  factor, hotspots, coupling, top contributors and a full timeline. One file,
+  no CDN, no network request. A small inline script adds a dark/light theme
+  toggle, a theme filter, a search box and expandable months; the page renders
+  completely without it.
+* **A Markdown narrative** (`story --format md`): the same numbers as findings
+  and tables, ready for a README, a wiki or a pull request.
 * **Machine-readable output**: `--json` on every command, plus `--fail-on` quality
   gates for CI (`bus-factor`, `hotspot`, `unreviewed`).
 * **Pure stdlib**: zero runtime dependencies. Python 3.10+, git 2.20+.
@@ -93,7 +98,7 @@ Findings
     14 commits by 3 authors, 96 lines churned
   ! orbit/models.py changes with tests/test_models.py 100% of the time
     7 shared commits, support 5.1%, lift 0.37
-  ! 3/6 merge commits carry no reviewed-by trailer
+  ! 3/6 merge commits carry no reviewer trailer
     an upper bound on unreviewed merges; git has no approval record
   ! a tag lands every 41 days (median gap)
     4 tags from v0.2.0 to v1.0.1
@@ -114,6 +119,9 @@ Theme mix
 
 Commit size
   XS:136  S:0  M:1  L:0  XL:0   (lines changed per commit: XS<10 ... XL>=1000)
+
+Commits per month
+   ▄▆▁█▆▇  peak 29/month
 ```
 
 (The real command prints box-drawing characters and colour; this snippet is
@@ -126,8 +134,11 @@ plain-text for readability. Run it to see the actual output.)
 That is a real terminal render of:
 
 ```bash
-git-story chronicle examples/demo_repo --per-month 2
+git-story chronicle examples/demo_repo --per-month 2 --color always
 ```
+
+(`--color always` is only needed when stdout is a pipe, as it is when a
+screenshot is captured; in a terminal the colours are on automatically.)
 
 `--since` accepts `1y`, `6m`, `2w`, `30d` or an ISO date; `--until` is the
 upper bound. Every month gets a commit bar, the theme mix and the first
@@ -137,12 +148,25 @@ upper bound. Every month gets a commit bar, the theme mix and the first
 
 ```
 $ git-story story examples/demo_repo --format html --out docs/story.html
-git-story: wrote docs/story.html (35,023 bytes)
+git-story: wrote docs/story.html (76,686 bytes)
 ```
 
-Open `docs/story.html` in any browser. It is a single file with inline SVG
-charts and no external requests. The screenshot at the top of this README is
-that exact page, rendered.
+Open `docs/story.html` in any browser. It is a single file: inline SVG charts,
+one small inline script, no external requests. In the timeline you can search
+commits, filter by theme, expand a month, or switch the palette between dark
+and light with the button in the top bar. The screenshot at the top of this
+README is that exact page, rendered. `--theme dark` or `--theme light` pins the
+palette when the page is generated.
+
+The same numbers ship as Markdown when that is what the reader wants:
+
+```
+$ git-story story examples/demo_repo --format md --out STORY.md
+git-story: wrote STORY.md (3,942 bytes)
+```
+
+`STORY.md` opens with the findings, then one table each for the theme mix, bus
+factor, hotspots, coupling, the reading list and commits per month.
 
 ### 4. The developer-facing analyses
 
@@ -206,16 +230,20 @@ itself (run `git-story bus-factor` in a fresh clone to reproduce):
 ```
 $ git-story bus-factor
 git-story  engineering history
-16 commits | 1 authors | 0 tags | 2026-10-16 to 2026-11-13
+22 commits | 1 authors | 1 tags | 2026-10-16 to 2026-12-23
 
 Bus factor by directory  (fewest people owning 50% of the commits)
 
 +------------+---------+---------+-----+------------+-------+----------+
 | directory  | commits | authors | bus | top author | share | risk     |
 +------------+---------+---------+-----+------------+-------+----------+
-| src        |      10 |       1 |   1 | kele       |  100% | critical |
-| benchmarks |       3 |       1 |   1 | kele       |  100% | low      |
-| docs       |       2 |       1 |   1 | kele       |  100% | low      |
+| src        |      11 |       1 |   1 | kele       |  100% | critical |
+| .          |       8 |       1 |   1 | kele       |  100% | critical |
+| benchmarks |       4 |       1 |   1 | kele       |  100% | low      |
+| docs       |       4 |       1 |   1 | kele       |  100% | low      |
+| examples   |       3 |       1 |   1 | kele       |  100% | low      |
+| tests      |       2 |       1 |   1 | kele       |  100% | low      |
+| .github    |       1 |       1 |   1 | kele       |  100% | low      |
 +------------+---------+---------+-----+------------+-------+----------+
 
 !! 1 directory would be orphaned if one person left.
@@ -239,7 +267,7 @@ flowchart TD
     D --> H[onboard: imports + churn + coupling]
     E --> I[chronicle / summary]
     F --> I
-    F --> J[story: self-contained HTML + inline SVG]
+    F --> J[story: HTML page + inline SVG + Markdown]
     G --> H
     H --> I
     I --> K{cli}
@@ -261,8 +289,10 @@ while preserving churn. Second, **the classifier is ordered**: an explicit
 author called a feature is not silently reclassified.
 
 The HTML page is generated from the same numbers the terminal prints, as inline
-SVG -- so the page and the CLI can never disagree, and the page has no scripts,
-fonts or network requests to break in five years.
+SVG -- so the page and the CLI can never disagree. It has no fonts and makes no
+network request; the only script is a small inline one that powers the theme
+toggle, the timeline filter and the expand buttons, and every section is
+complete without it.
 
 ## Design decisions
 
@@ -292,11 +322,11 @@ modules, one paired-file commit every seven commits). Full table in
 
 | commits | scan | analyses | HTML | total | HTML size |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 200 | 663 ms | 50 ms | 86 ms | **0.80 s** | 21 KB |
-| 1,000 | 552 ms | 256 ms | 245 ms | **1.08 s** | 24 KB |
-| 3,000 | 586 ms | 815 ms | 540 ms | **2.02 s** | 32 KB |
+| 200 | 335 ms | 23 ms | 78 ms | **0.44 s** | 45 KB |
+| 1,000 | 322 ms | 97 ms | 110 ms | **0.54 s** | 43 KB |
+| 3,000 | 608 ms | 400 ms | 290 ms | **1.34 s** | 53 KB |
 
-3000 commits, every analysis and a full HTML page in about two seconds, with
+3000 commits, every analysis and a full HTML page in about 1.3 seconds, with
 `scan` (the `git log` subprocess) as the floor. Co-change is capped at 30 files
 per commit so a single release commit cannot make it quadratic.
 
@@ -317,14 +347,14 @@ Short version (`docs/ROADMAP.md` has the reasoning):
 * Per-language complexity adapters when available, preserving the proxy fallback.
 * `.mailmap`-aware author identity and a warning for duplicate identities.
 * `--blame` ownership weighted by surviving lines.
-* An optional interactive filter for the HTML page.
+* A `--charts <dir>` export that writes each chart as a standalone SVG.
 
 ## Contributing
 
 Issues and pull requests are welcome. Read `CONTRIBUTING.md` first: the two
 rules are that every number must be reproducible and the tool must work on any
 repository. Run `python -m pytest -q` and `python -m ruff check .` before
-opening a PR; CI runs both on Python 3.10, 3.11 and 3.12. The suite is 138 tests
+opening a PR; CI runs both on Python 3.10, 3.11 and 3.12. The suite is 165 tests
 with 93% line coverage of `src/gitstory` (measured with `pytest --cov=gitstory`).
 
 ## License

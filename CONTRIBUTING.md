@@ -50,7 +50,7 @@ the convention it parses. Use `feat:`, `fix:`, `refactor:`, `docs:`,
 
 * Put pure functions in `src/gitstory/metrics.py` (data in, dataclass out).
 * Render it in `src/gitstory/reports.py` (terminal) and optionally in
-  `src/gitstory/html.py`.
+  `src/gitstory/html.py` (page) and `src/gitstory/markdown.py` (Markdown).
 * Expose it as a subcommand in `src/gitstory/cli.py` and add it to the
   `--json` payload.
 * Document the formula in the README's "How it works" section and add it to

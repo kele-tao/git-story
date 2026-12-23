@@ -10,7 +10,7 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
-from .classify import classify, size_bucket
+from .classify import classify, is_review_less, size_bucket
 from .history import History
 
 
@@ -534,11 +534,11 @@ def findings(history: History) -> list[HaveFunFinding]:
         )
     merges = history.merges()
     if merges:
-        untyped = sum(1 for m in merges if "reviewed-by:" not in (m.subject + m.body).lower())
+        untyped = sum(1 for m in merges if is_review_less(m))
         out.append(
             HaveFunFinding(
                 "merges",
-                f"{untyped}/{len(merges)} merge commits carry no reviewed-by trailer",
+                f"{untyped}/{len(merges)} merge commits carry no reviewer trailer",
                 "an upper bound on unreviewed merges; git has no approval record",
                 "medium",
             )

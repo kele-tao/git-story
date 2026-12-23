@@ -6,7 +6,7 @@
 
 ![python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![license MIT](https://img.shields.io/badge/license-MIT-green)
-![tests 138 passing](https://img.shields.io/badge/tests-138%20passing-brightgreen)
+![tests 165 passing](https://img.shields.io/badge/tests-165%20passing-brightgreen)
 ![coverage 93%](https://img.shields.io/badge/coverage-93%25-brightgreen)
 ![dependencies none](https://img.shields.io/badge/dependencies-none-blueviolet)
 
@@ -45,7 +45,11 @@ git-story 读取你手上已有的历史，用你自己就能复算的数字来�
 * **上手指南**：最该先读的十个文件，排序依据是反向导入（真正的 `ast` 解析）、
   变更频次和共同变更中心性——每一行旁边都摆着证据。
 * **一份自包含的 HTML 叙事页面**：内联 SVG 图表、发现项、巴士系数、热点、
-  耦合关系和完整时间线。单个文件，不依赖 CDN，不含脚本。
+  耦合关系、主要贡献者和完整时间线。单个文件，不依赖 CDN，不发起网络请求。
+  一小段内联脚本提供亮/暗主题切换、主题筛选、搜索框和逐月展开；即使没有
+  脚本，页面依然完整可读。
+* **Markdown 叙事报告**（`story --format md`）：同一批数字，以发现项和表格
+  的形式输出，可直接贴进 README、wiki 或 pull request。
 * **机器可读的输出**：每条命令都支持 `--json`，另有供 CI 使用的 `--fail-on`
   质量门禁（`bus-factor`、`hotspot`、`unreviewed`）。
 * **纯标准库**：零运行时依赖。Python 3.10+，git 2.20+。
@@ -87,7 +91,7 @@ Findings
     14 commits by 3 authors, 96 lines churned
   ! orbit/models.py changes with tests/test_models.py 100% of the time
     7 shared commits, support 5.1%, lift 0.37
-  ! 3/6 merge commits carry no reviewed-by trailer
+  ! 3/6 merge commits carry no reviewer trailer
     an upper bound on unreviewed merges; git has no approval record
   ! a tag lands every 41 days (median gap)
     4 tags from v0.2.0 to v1.0.1
@@ -108,6 +112,9 @@ Theme mix
 
 Commit size
   XS:136  S:0  M:1  L:0  XL:0   (lines changed per commit: XS<10 ... XL>=1000)
+
+Commits per month
+   ▄▆▁█▆▇  peak 29/month
 ```
 
 （真实命令会打印制表框线和颜色，这一段为了易读换成了纯文本。想看实际输出
@@ -120,8 +127,11 @@ Commit size
 下图是下面这条命令在真实终端里的渲染结果：
 
 ```bash
-git-story chronicle examples/demo_repo --per-month 2
+git-story chronicle examples/demo_repo --per-month 2 --color always
 ```
+
+（只有在标准输出是管道时才需要 `--color always`，截取截图就是这样；在真实
+终端里颜色会自动打开。）
 
 `--since` 接受 `1y`、`6m`、`2w`、`30d` 或一个 ISO 日期；`--until` 是上界。
 每个月都会得到一条提交量条、主题构成，以及最早的 `--per-month` 条提交，
@@ -131,11 +141,23 @@ git-story chronicle examples/demo_repo --per-month 2
 
 ```
 $ git-story story examples/demo_repo --format html --out docs/story.html
-git-story: wrote docs/story.html (35,023 bytes)
+git-story: wrote docs/story.html (76,686 bytes)
 ```
 
-用任意浏览器打开 `docs/story.html`。它是一个单文件，图表是内联 SVG，
-不发起任何外部请求。本 README 顶部那张截图，就是这个页面渲染出来的样子。
+用任意浏览器打开 `docs/story.html`。它是一个单文件：内联 SVG 图表、一小段
+内联脚本，不发起任何外部请求。在时间线里可以搜索提交、按主题筛选、展开某个
+月，也可以点顶栏按钮在暗色与亮色之间切换。本 README 顶部那张截图，就是这个
+页面渲染出来的样子。生成时用 `--theme dark` 或 `--theme light` 可以固定配色。
+
+如果读者更需要纯文本，同一批数字也能输出为 Markdown：
+
+```
+$ git-story story examples/demo_repo --format md --out STORY.md
+git-story: wrote STORY.md (3,942 bytes)
+```
+
+`STORY.md` 先是发现项，随后依次是主题构成、巴士系数、热点、耦合、阅读顺序
+和逐月提交量六张表。
 
 ### 4. 面向开发者的分析
 
@@ -199,16 +221,20 @@ CI 里会让这个工具跑它自己的仓库，下面是它对自己的评价�
 ```
 $ git-story bus-factor
 git-story  engineering history
-16 commits | 1 authors | 0 tags | 2026-10-16 to 2026-11-13
+22 commits | 1 authors | 1 tags | 2026-10-16 to 2026-12-23
 
 Bus factor by directory  (fewest people owning 50% of the commits)
 
 +------------+---------+---------+-----+------------+-------+----------+
 | directory  | commits | authors | bus | top author | share | risk     |
 +------------+---------+---------+-----+------------+-------+----------+
-| src        |      10 |       1 |   1 | kele       |  100% | critical |
-| benchmarks |       3 |       1 |   1 | kele       |  100% | low      |
-| docs       |       2 |       1 |   1 | kele       |  100% | low      |
+| src        |      11 |       1 |   1 | kele       |  100% | critical |
+| .          |       8 |       1 |   1 | kele       |  100% | critical |
+| benchmarks |       4 |       1 |   1 | kele       |  100% | low      |
+| docs       |       4 |       1 |   1 | kele       |  100% | low      |
+| examples   |       3 |       1 |   1 | kele       |  100% | low      |
+| tests      |       2 |       1 |   1 | kele       |  100% | low      |
+| .github    |       1 |       1 |   1 | kele       |  100% | low      |
 +------------+---------+---------+-----+------------+-------+----------+
 
 !! 1 directory would be orphaned if one person left.
@@ -231,7 +257,7 @@ flowchart TD
     D --> H[onboard: imports + churn + coupling]
     E --> I[chronicle / summary]
     F --> I
-    F --> J[story: self-contained HTML + inline SVG]
+    F --> J[story: HTML page + inline SVG + Markdown]
     G --> H
     H --> I
     I --> K{cli}
@@ -251,7 +277,8 @@ mock；所以输出在多次运行之间保持字节级一致。
 作者嘴上却说是 feature 的提交，不会被悄悄改判。
 
 HTML 页面是用终端打印的同一批数字生成的，图表为内联 SVG——所以页面和 CLI
-不可能互相矛盾；页面里没有脚本、没有字体、没有网络请求，五年后也不会坏掉。
+不可能互相矛盾。页面里没有字体、没有网络请求；唯一的脚本是一小段内联脚本，
+负责主题切换、时间线筛选和逐月展开，去掉它每一节依然完整可读。
 
 ## 设计取舍
 
@@ -278,11 +305,11 @@ HTML 页面是用终端打印的同一批数字生成的，图表为内联 SVG�
 
 | 提交数 | scan | analyses | HTML | total | HTML 大小 |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 200 | 663 ms | 50 ms | 86 ms | **0.80 s** | 21 KB |
-| 1,000 | 552 ms | 256 ms | 245 ms | **1.08 s** | 24 KB |
-| 3,000 | 586 ms | 815 ms | 540 ms | **2.02 s** | 32 KB |
+| 200 | 335 ms | 23 ms | 78 ms | **0.44 s** | 45 KB |
+| 1,000 | 322 ms | 97 ms | 110 ms | **0.54 s** | 43 KB |
+| 3,000 | 608 ms | 400 ms | 290 ms | **1.34 s** | 53 KB |
 
-3000 次提交，跑完全部分析并生成完整的 HTML 页面大约两秒，其中 `scan`
+3000 次提交，跑完全部分析并生成完整的 HTML 页面大约 1.3 秒，其中 `scan`
 （即 `git log` 子进程）是地板价。共同变更分析把每次提交涉及的文件数限制在
 30 个以内，这样单次发布提交不会把它拖成平方级。
 
@@ -303,14 +330,14 @@ HTML 页面是用终端打印的同一批数字生成的，图表为内联 SVG�
 * 在条件允许时接入按语言的复杂度适配器，同时保留代理指标作为兜底。
 * 识别 `.mailmap` 的作者身份，并对重复身份给出警告。
 * 用 `--blame` 按存活代码行数加权计算归属。
-* 为 HTML 页面提供可选的交互式筛选。
+* 通过 `--charts <dir>` 把每张图表导出为独立的 SVG 文件。
 
 ## 参与贡献
 
 欢迎提 issue 和 pull request。请先读 `CONTRIBUTING.md`：两条规矩是每个数字都
 必须可复现、工具必须在任何仓库上都能用。开 PR 之前先跑
 `python -m pytest -q` 和 `python -m ruff check .`；CI 在 Python 3.10、3.11
-和 3.12 上都会跑这两条。测试套件共 138 个测试，对 `src/gitstory` 的行覆盖率为
+和 3.12 上都会跑这两条。测试套件共 165 个测试，对 `src/gitstory` 的行覆盖率为
 93%（用 `pytest --cov=gitstory` 测得）。
 
 ## 许可证

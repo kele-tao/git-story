@@ -42,13 +42,15 @@ hide ownership.
 `git blame` runs that are too slow for a CLI default on large repositories.
 Would appear behind `--blame`.
 
-## 5. Interactive HTML
+## 5. Chart export
 
-**Today:** the page is fully static: no scripts, no filters, no drill-down.
+**Today:** the story page carries inline SVG charts and the timeline can be
+searched and filtered in the browser (1.1 added the theme toggle, the theme
+filter and the per-month expand buttons). There is no way to download one
+chart on its own.
 
-**Next:** an optional `--interactive` flag that adds a filter box for
-directory/author. Kept out of the default because a self-contained page that
-renders identically everywhere is worth more than filters nobody asked for.
+**Next:** a `--charts <dir>` option that writes each chart as a standalone
+`.svg` file, so a README can embed a single chart without the whole page.
 
 ## 6. Faster co-change on huge histories
 

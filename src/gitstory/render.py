@@ -7,11 +7,14 @@ byte-identical and diff-friendly.
 
 from __future__ import annotations
 
+import os
+import re
 import shutil
 import unicodedata
 from dataclasses import dataclass
 
 RESET = "\x1b[0m"
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 STYLES = {
     "bold": "\x1b[1m",
     "dim": "\x1b[2m",
@@ -47,13 +50,25 @@ def colorize(text: str, *styles: str, enabled: bool = True) -> str:
 
 
 def supports_color(stream) -> bool:
+    """True when *stream* is a TTY and the user has not asked for plain output."""
+    if os.environ.get("NO_COLOR"):
+        return False
     return bool(getattr(stream, "isatty", lambda: False)())
 
 
+def strip_ansi(text: str) -> str:
+    """Drop ANSI escape sequences, leaving the printable text."""
+    return ANSI_RE.sub("", text)
+
+
 def width(text: str) -> int:
-    """Display width of a string, counting wide CJK glyphs as two columns."""
+    """Display width of a string, counting wide CJK glyphs as two columns.
+
+    Escape sequences take no columns, so coloured table cells line up with the
+    plain ones instead of pushing the borders out by the length of the codes.
+    """
     total = 0
-    for ch in text:
+    for ch in strip_ansi(text):
         total += 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
     return total
 
@@ -62,9 +77,11 @@ def truncate(text: str, limit: int) -> str:
     """Shorten to *limit* columns, appending an ellipsis when cut."""
     if width(text) <= limit:
         return text
+    # Only a clipped cell loses its colour; the boundary has to be counted on
+    # the printable text, never on the escape sequences.
     out = ""
     used = 0
-    for ch in text:
+    for ch in strip_ansi(text):
         step = 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
         if used + step > limit - 1:
             break

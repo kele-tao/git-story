@@ -10,9 +10,9 @@ Python 3.12.10 on Windows-11-10.0.26300-SP0.
 
 | commits | authors | files | scan | analyses | HTML | summary | total | HTML size |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 200 | 6 | 60 | 663 ms | 50 ms | 86 ms | 7 ms | **0.80 s** | 21 KB |
-| 1,000 | 6 | 60 | 552 ms | 256 ms | 245 ms | 25 ms | **1.08 s** | 24 KB |
-| 3,000 | 6 | 60 | 586 ms | 815 ms | 540 ms | 82 ms | **2.02 s** | 32 KB |
+| 200 | 6 | 60 | 335 ms | 23 ms | 78 ms | 3 ms | **0.44 s** | 45 KB |
+| 1,000 | 6 | 60 | 322 ms | 97 ms | 110 ms | 10 ms | **0.54 s** | 43 KB |
+| 3,000 | 6 | 60 | 608 ms | 400 ms | 290 ms | 41 ms | **1.34 s** | 53 KB |
 
 Raw numbers: benchmarks/results.json next to this file.
 

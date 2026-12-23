@@ -18,10 +18,9 @@ inside the published repository would be committed as a broken submodule
 pointer, and the generator is one command away.
 
 The generator (`benchmarks/make_demo_repo.py`) is seeded (seed 20240607) and
-anchors its commit dates to the day you run it, so the *shape* of the history is
-stable while the absolute dates move. That is why the README quotes shape-level
-numbers (commit count, author count, the hotspot file) and the exact numbers in
-`docs/` are always accompanied by the command that regenerates them.
+starts from a fixed anchor date (2025-09-19, change it with `--anchor`), so
+re-running it on any machine on any day reproduces the same commits and the
+same dates -- every number quoted in the README can be regenerated as is.
 
 Commit identities are fixed to the six demo authors on purpose: the demo shows
 what a real small team's history looks like, not what one machine's `git config`

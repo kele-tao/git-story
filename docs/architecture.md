@@ -42,7 +42,8 @@ git binary
 | `metrics.py` | Bus factor, hotspots, co-change, monthly churn, findings | yes |
 | `onboard.py` | Rank the files a newcomer should read | yes |
 | `reports.py` | Terminal tables, colour, chronicle, summary | yes |
-| `html.py` | Self-contained story page with inline SVG | yes |
+| `html.py` | Self-contained story page: inline SVG, CSS variables, small inline script | yes |
+| `markdown.py` | Markdown narrative of the same numbers, for docs and pull requests | yes |
 | `cli.py` | Argument parsing, exit codes, JSON payloads | no |
 
 ## Why paths are canonicalised
@@ -67,7 +68,12 @@ worse than an "other" bucket.
 * No randomness anywhere in the analyses.
 * Commits are sorted by `(timestamp, sha)`; equal timestamps cannot reorder.
 * Every dict that reaches the output is explicitly sorted.
-* The HTML page has no clock, no random id and no external asset.
+* The HTML page has no clock, no random id and no external asset. The inline
+  script only reacts to user input (theme toggle, filter, search, expand) and
+  the page is complete without it.
+* The demo repository is generated from a fixed seed and a fixed anchor date,
+  so `python benchmarks/make_demo_repo.py` reproduces the same commits on any
+  day.
 
 Running the same command twice on the same repository produces byte-identical
 output; `tests/test_cli.py` asserts the JSON shape, and the demo repository is

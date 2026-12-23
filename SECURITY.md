@@ -10,9 +10,12 @@ argument list, never through a shell, and it never executes repository content.
 * It sets `GIT_TERMINAL_PROMPT=0` and `GIT_OPTIONAL_LOCKS=0` so a run can never
   block on credentials or take a lock.
 * It does not fetch, push, checkout or modify the repository.
-* The generated HTML is fully self-contained: no scripts, no external fonts, no
-  network requests. Every value interpolated into the page is HTML-escaped,
-  including commit subjects and file names.
+* The generated HTML is fully self-contained: no external scripts, no external
+  fonts, no network requests. The only script is a small inline one that
+  toggles CSS classes and remembers the chosen theme in `localStorage`; it
+  never sends data anywhere and the page works without it. Every value
+  interpolated into the page is HTML-escaped, including commit subjects and
+  file names.
 * Import parsing uses `ast.parse` on Python sources: it never imports or
   executes the analysed code.
 

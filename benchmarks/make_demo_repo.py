@@ -5,10 +5,11 @@ README numbers with one command:
 
     python benchmarks/make_demo_repo.py
 
-It is deterministic: fixed seed, fixed commit order, commit dates anchored to
-today and walked backwards. Re-running it produces the same history shape
-(6 authors, one refactor month, one hotspot file, tagged releases, merges with
-and without Reviewed-by trailers).
+It is deterministic: fixed seed, fixed commit order and a fixed anchor date, so
+re-running it on any machine or any day reproduces the same history byte for
+byte -- the same dates, the same 137 commits, the same tables. The history has
+6 authors, one refactor month, one hotspot file, tagged releases and merges
+with and without reviewer trailers. Pass ``--anchor`` to move the start date.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "examples" / "demo_repo"
 SEED = 20240607
-DAYS_BACK = 430
+DEFAULT_ANCHOR = "2025-09-19"
 
 AUTHORS = [
     ("Mia Chen", "mia@orbit.example"),
@@ -308,7 +309,7 @@ def {name}(value: int = 0) -> int:
 '''
 
 
-def build(out: Path) -> Path:
+def build(out: Path, anchor: str = DEFAULT_ANCHOR) -> Path:
     rng = random.Random(SEED)
     if out.exists():
         force_rmtree(out)
@@ -317,8 +318,7 @@ def build(out: Path) -> Path:
     run(["config", "user.name", "orbit"], out)
     run(["config", "user.email", "dev@orbit.example"], out)
 
-    now = datetime.now(timezone.utc).replace(microsecond=0)
-    cursor = now - timedelta(days=DAYS_BACK)
+    cursor = datetime.strptime(anchor, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     files: dict[str, str] = {}
     counter = 0
 
@@ -552,8 +552,10 @@ def build(out: Path) -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="rebuild the demo repository")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
+    parser.add_argument("--anchor", default=DEFAULT_ANCHOR,
+                        help=f"first commit date, YYYY-MM-DD (default {DEFAULT_ANCHOR})")
     args = parser.parse_args(argv)
-    build(Path(args.out).resolve())
+    build(Path(args.out).resolve(), anchor=args.anchor)
     return 0
 
 

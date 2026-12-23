@@ -11,10 +11,11 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .classify import classify
+from .classify import classify, is_review_less
 from .gitio import GitError
 from .history import History, scan
 from .html import StoryOptions, render_story
+from .markdown import render_markdown
 from .metrics import (
     bus_factor,
     cochange,
@@ -43,6 +44,7 @@ EPILOG = """examples:
   git-story bus-factor src/
   git-story onboard
   git-story story --format html --out story.html
+  git-story story --format md --out STORY.md
 """
 
 
@@ -145,10 +147,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_story = child("story", "render the narrative page")
     p_story.add_argument("path", nargs="?", default=None)
-    p_story.add_argument("--format", choices=("html", "text", "json"), default="text")
+    p_story.add_argument("--format", choices=("html", "md", "text", "json"), default="text")
     p_story.add_argument("--out", default=None, help="write to a file instead of stdout")
     p_story.add_argument("--title", default=None)
     p_story.add_argument("--max-months", type=int, default=24)
+    p_story.add_argument("--theme", choices=("auto", "dark", "light"), default="auto",
+                         help="colour theme of the HTML page (default: auto)")
 
     p_ref = child("refactor", "refactor vs feature split per month")
     p_ref.add_argument("path", nargs="?", default=None)
@@ -314,15 +318,26 @@ def _quality_gate(history: History, args) -> int:
         return 0
     if args.fail_on == "unreviewed":
         merges = history.merges()
-        unreviewed = [m for m in merges if "reviewed-by:" not in (m.subject + m.body).lower()]
+        unreviewed = [m for m in merges if is_review_less(m)]
         if unreviewed:
             sys.stderr.write(
                 f"git-story: quality gate failed: {len(unreviewed)}/{len(merges)} merges "
-                "have no reviewed-by trailer\n"
+                "have no reviewer trailer\n"
             )
             return 1
         return 0
     return 0
+
+
+def _emit(text: str, out: str | None) -> None:
+    """Write to a file (with a size note on stderr) or straight to stdout."""
+    if not out:
+        sys.stdout.write(text)
+        return
+    path = Path(out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    sys.stderr.write(f"git-story: wrote {path} ({path.stat().st_size:,} bytes)\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -357,20 +372,18 @@ def main(argv: list[str] | None = None) -> int:
 
     command = args.command
 
-    if command == "story" and args.format == "html":
+    if command == "story" and args.format in ("html", "md"):
         sources = read_head_files(history)
-        page = render_story(
-            history,
-            StoryOptions(title=args.title, since=args.since, max_months=args.max_months),
-            sources=sources,
-        )
-        if args.out:
-            out = Path(args.out)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(page, encoding="utf-8")
-            sys.stderr.write(f"git-story: wrote {out} ({out.stat().st_size:,} bytes)\n")
+        if args.format == "html":
+            page = render_story(
+                history,
+                StoryOptions(title=args.title, since=args.since, max_months=args.max_months,
+                             theme=args.theme),
+                sources=sources,
+            )
         else:
-            sys.stdout.write(page)
+            page = render_markdown(history, title=args.title, sources=sources)
+        _emit(page, args.out)
         return _quality_gate(history, args)
 
     if args.json or (command == "story" and args.format == "json"):

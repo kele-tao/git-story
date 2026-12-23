@@ -253,3 +253,38 @@ def test_bad_since_is_a_friendly_error(small_history, capsys):
 def test_color_always_emits_ansi(small_history, capsys):
     _code, out, _ = run(capsys, "bus-factor", str(small_history.repo.root), "--color", "always")
     assert "\x1b[" in out
+
+
+def test_story_markdown_format_writes_a_file(small_history, tmp_path, capsys):
+    target = tmp_path / "STORY.md"
+    code, _out, err = run(capsys, "story", str(small_history.repo.root), "--format", "md",
+                          "--out", str(target))
+    assert code == 0
+    text = target.read_text(encoding="utf-8")
+    assert text.startswith("# ")
+    assert "## Findings" in text
+    assert "wrote" in err
+
+
+def test_story_markdown_goes_to_stdout_without_out(small_history, capsys):
+    code, out, _err = run(capsys, "story", str(small_history.repo.root), "--format", "md")
+    assert code == 0
+    assert out.startswith("# ")
+
+
+def test_story_theme_flag_reaches_the_html(small_history, capsys):
+    code, out, _err = run(capsys, "story", str(small_history.repo.root), "--format", "html",
+                          "--theme", "light")
+    assert code == 0
+    assert 'data-theme="light"' in out
+
+
+def test_bus_factor_colour_only_adds_escape_codes(small_history, capsys):
+    from gitstory.render import strip_ansi
+
+    _code, coloured, _err = run(capsys, "bus-factor", str(small_history.repo.root),
+                                "--color", "always")
+    _code, plain, _err = run(capsys, "bus-factor", str(small_history.repo.root),
+                             "--color", "never")
+    assert "\x1b[" in coloured
+    assert strip_ansi(coloured) == plain
